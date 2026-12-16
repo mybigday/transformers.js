@@ -20,6 +20,7 @@ import { max } from './utils/maths.js';
 import { Tensor } from './utils/tensor.js';
 import { logger } from './utils/logger.js';
 import { get_tokenizer_files } from './utils/model_registry/get_tokenizer_files.js';
+import { ModelFileNotFoundError } from './utils/hub/utils.js';
 
 /**
  * @typedef {import('./utils/hub.js').PretrainedOptions & { subfolder?: string | null }} PretrainedTokenizerOptions
@@ -36,7 +37,19 @@ export async function loadTokenizer(pretrained_model_name_or_path, options) {
     // so the file names can be passed straight through to `getModelJSON`.
     const tokenizerFiles = await get_tokenizer_files(pretrained_model_name_or_path, {
         subfolder: options.subfolder,
+        cache_dir: options.cache_dir,
+        local_files_only: options.local_files_only,
+        revision: options.revision,
     });
+    if (tokenizerFiles.length === 0) {
+        const tokenizer_config = options.subfolder
+            ? `${options.subfolder}/tokenizer_config.json`
+            : 'tokenizer_config.json';
+        throw new ModelFileNotFoundError(
+            `Tokenizer files are unavailable for "${pretrained_model_name_or_path}": ${tokenizer_config} was not found` +
+                (options.local_files_only ? ' locally or in the cache (`local_files_only=true`).' : '.'),
+        );
+    }
     return await Promise.all(
         tokenizerFiles.map((file) => getModelJSON(pretrained_model_name_or_path, file, true, options)),
     );

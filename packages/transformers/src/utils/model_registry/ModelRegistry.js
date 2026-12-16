@@ -189,6 +189,9 @@ export class ModelRegistry {
      * @param {string} modelId - The model id
      * @param {Object} [options] - Optional parameters
      * @param {string|null} [options.subfolder=null] - Subfolder of the repo containing the tokenizer files, if any
+     * @param {string|null} [options.cache_dir=null] - Custom cache directory
+     * @param {boolean} [options.local_files_only=false] - Only look at local files and the cache (no network requests)
+     * @param {string} [options.revision='main'] - Model revision (branch, tag or commit SHA)
      * @returns {Promise<string[]>} Array of tokenizer file paths
      *
      * **Example:**
@@ -205,6 +208,10 @@ export class ModelRegistry {
      * Get processor files needed for a specific model.
      *
      * @param {string} modelId - The model id
+     * @param {Object} [options] - Optional parameters
+     * @param {string|null} [options.cache_dir=null] - Custom cache directory
+     * @param {boolean} [options.local_files_only=false] - Only look at local files and the cache (no network requests)
+     * @param {string} [options.revision='main'] - Model revision (branch, tag or commit SHA)
      * @returns {Promise<string[]>} Array of processor file paths
      *
      * **Example:**
@@ -213,8 +220,8 @@ export class ModelRegistry {
      * console.log(files); // ['preprocessor_config.json']
      * ```
      */
-    static async get_processor_files(modelId) {
-        return get_processor_files(modelId);
+    static async get_processor_files(modelId, options = {}) {
+        return get_processor_files(modelId, options);
     }
 
     /**

@@ -15,6 +15,7 @@
 
 import { DefaultProgressCallback, dispatchCallback } from './utils/core.js';
 import { logger } from './utils/logger.js';
+import { ModelFileNotFoundError } from './utils/hub/utils.js';
 
 import { AutoTokenizer } from './models/auto/tokenization_auto.js';
 import { AutoProcessor } from './models/auto/processing_auto.js';
@@ -135,11 +136,18 @@ export async function pipeline(
         }
     }
 
+    // Options that decide where the model's files are read from. File planning and the
+    // progress metadata below must use the same ones as the actual loading.
+    const hub_options = { cache_dir, local_files_only, revision };
+
     // Determine which files the model needs
     const expected_files = await get_pipeline_files(task, model, {
+        config,
         device,
         dtype,
+        model_file_name,
         subfolder,
+        ...hub_options,
     });
 
     /** @type {import('./utils/core.js').FilesLoadingMap} */
@@ -147,7 +155,9 @@ export async function pipeline(
     if (progress_callback) {
         try {
             /** @type {Array<{exists: boolean, size?: number, contentType?: string, fromCache?: boolean}>} */
-            const metadata = await Promise.all(expected_files.map(async (file) => get_file_metadata(model, file)));
+            const metadata = await Promise.all(
+                expected_files.map(async (file) => get_file_metadata(model, file, hub_options)),
+            );
             metadata.forEach((m, i) => {
                 if (m.exists) {
                     files_loading[expected_files[i]] = {
@@ -184,6 +194,12 @@ export async function pipeline(
     const named = (name) => (f) => f === name || f.endsWith(`/${name}`);
     const hasTokenizer = expected_files.some(named('tokenizer.json'));
     const hasProcessor = expected_files.some(named('preprocessor_config.json'));
+    if (!hasTokenizer && pipelineInfo.type === 'text') {
+        throw new ModelFileNotFoundError(
+            `Tokenizer files are unavailable for "${model}"; the "${task}" pipeline requires a tokenizer ` +
+                `(tokenizer_config.json was not found${local_files_only ? ' locally or in the cache' : ''}).`,
+        );
+    }
 
     // The model files live under `onnx/` by default, whereas the other components
     // default to the repo root. Only the model gets the `'onnx'` fallback.

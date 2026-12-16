@@ -17,6 +17,9 @@ import { SUPPORTED_TASKS, TASK_ALIASES } from '../../pipelines/index.js';
  * @param {import('../devices.js').DeviceType|Record<string, import('../devices.js').DeviceType>} [options.device=null] - Override device
  * @param {string} [options.model_file_name=null] - Override the model file name (excluding .onnx suffix)
  * @param {string|null} [options.subfolder=null] - Subfolder of the repo containing the tokenizer files, if any
+ * @param {string|null} [options.cache_dir=null] Custom cache directory.
+ * @param {boolean} [options.local_files_only=false] Only look at local files and the cache (no network requests).
+ * @param {string} [options.revision='main'] Model revision (branch, tag or commit SHA).
  * @returns {Promise<string[]>} Array of file paths that will be loaded
  * @throws {Error} If the task is not supported
  */

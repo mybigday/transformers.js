@@ -15,6 +15,9 @@ import { get_processor_files } from './get_processor_files.js';
  * @param {boolean} [options.include_tokenizer=true] Whether to check for tokenizer files (set to false for vision-only models)
  * @param {boolean} [options.include_processor=true] Whether to check for processor files
  * @param {string|null} [options.subfolder=null] Subfolder of the repo containing the tokenizer files, if any
+ * @param {string|null} [options.cache_dir=null] Custom cache directory.
+ * @param {boolean} [options.local_files_only=false] Only look at local files and the cache (no network requests).
+ * @param {string} [options.revision='main'] Model revision (branch, tag or commit SHA).
  * @returns {Promise<string[]>} Array of file paths that will be loaded
  */
 export async function get_files(
@@ -27,16 +30,20 @@ export async function get_files(
         include_tokenizer = true,
         include_processor = true,
         subfolder = null,
+        cache_dir = null,
+        local_files_only = false,
+        revision = 'main',
     } = {},
 ) {
-    const files = await get_model_files(modelId, { config, dtype, device, model_file_name });
+    const hub_options = { cache_dir, local_files_only, revision };
+    const files = await get_model_files(modelId, { config, dtype, device, model_file_name, ...hub_options });
 
     if (include_tokenizer) {
-        const tokenizerFiles = await get_tokenizer_files(modelId, { subfolder });
+        const tokenizerFiles = await get_tokenizer_files(modelId, { subfolder, ...hub_options });
         files.push(...tokenizerFiles);
     }
     if (include_processor) {
-        const processorFiles = await get_processor_files(modelId);
+        const processorFiles = await get_processor_files(modelId, hub_options);
         files.push(...processorFiles);
     }
 

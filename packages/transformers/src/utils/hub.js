@@ -361,8 +361,13 @@ async function loadResourceFile(
             if (options.local_files_only || !env.allowRemoteModels) {
                 // User requested local files only, but the file is not found locally.
                 if (fatal) {
+                    // Name the cache location too: with `cache_dir`, that is where the file was expected.
+                    const cacheLocation =
+                        cache instanceof FileCache
+                            ? ` or in the cache at "${pathJoin(cache.path, proposedCacheKey)}"`
+                            : '';
                     throw new ModelFileNotFoundError(
-                        `\`local_files_only=true\` or \`env.allowRemoteModels=false\` and file was not found locally at "${localPath}".`,
+                        `\`local_files_only=true\` or \`env.allowRemoteModels=false\` and file was not found locally at "${localPath}"${cacheLocation}.`,
                     );
                 } else {
                     // File not found, but this file is optional.

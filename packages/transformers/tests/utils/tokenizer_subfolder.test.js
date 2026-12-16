@@ -30,6 +30,9 @@ const { AutoTokenizer } = await import("../../src/models/auto/tokenization_auto.
 
 const MODEL_ID = "testorg/testmodel";
 
+// Hub options forwarded to the metadata probe when the caller gives none.
+const DEFAULT_HUB_OPTIONS = { cache_dir: null, local_files_only: false, revision: "main" };
+
 /** Make the metadata probe report "found" only for the given path. */
 const onlyExistsAt = (expectedPath) => mockGetFileMetadata.mockImplementation(async (_modelId, path) => ({ exists: path === expectedPath }));
 
@@ -49,7 +52,7 @@ describe("get_tokenizer_files", () => {
     const files = await get_tokenizer_files(MODEL_ID);
 
     expect(files).toEqual(["tokenizer.json", "tokenizer_config.json"]);
-    expect(mockGetFileMetadata).toHaveBeenCalledWith(MODEL_ID, "tokenizer_config.json", {});
+    expect(mockGetFileMetadata).toHaveBeenCalledWith(MODEL_ID, "tokenizer_config.json", DEFAULT_HUB_OPTIONS);
   });
 
   it("probes inside the subfolder and returns prefixed paths", async () => {
@@ -58,7 +61,7 @@ describe("get_tokenizer_files", () => {
     const files = await get_tokenizer_files(MODEL_ID, { subfolder: "tokenizer" });
 
     expect(files).toEqual(["tokenizer/tokenizer.json", "tokenizer/tokenizer_config.json"]);
-    expect(mockGetFileMetadata).toHaveBeenCalledWith(MODEL_ID, "tokenizer/tokenizer_config.json", {});
+    expect(mockGetFileMetadata).toHaveBeenCalledWith(MODEL_ID, "tokenizer/tokenizer_config.json", DEFAULT_HUB_OPTIONS);
   });
 
   it("reports no tokenizer when the repo only has one inside a subfolder", async () => {
